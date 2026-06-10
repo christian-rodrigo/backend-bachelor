@@ -3,9 +3,11 @@ package com.example.backend.controller;
 import com.example.backend.dto.*;
 import com.example.backend.entity.University;
 import com.example.backend.entity.User;
+import com.example.backend.enums.UserType;
 import com.example.backend.repository.UniversityRepository;
 import com.example.backend.repository.UserRepository;
 import com.example.backend.security.JwtService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -34,7 +36,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public UserResponse register(@RequestBody RegisterRequest req) {
+    public UserResponse register(@Valid @RequestBody RegisterRequest req) {
         if (userRepository.findByEmail(req.getEmail()).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
         }
@@ -47,21 +49,9 @@ public class AuthController {
         user.setEmail(req.getEmail());
         user.setName(req.getName());
         user.setPassword(passwordEncoder.encode(req.getPassword()));
-
         user.setUniversity(university);
-        user.setCity(req.getCity());
         user.setDegreeProgram(req.getDegreeProgram());
-        user.setSemester(req.getSemester());
-        user.setBio(req.getBio());
-
-        user.setLanguage(req.getLanguage());
-        user.setAvailableTime(req.getAvailableTime());
-        user.setStudyMode(req.getStudyMode());
-
-        user.setLearningStyle(req.getLearningStyle());
-        user.setLearningGoal(req.getLearningGoal());
-        user.setStudyFrequency(req.getStudyFrequency());
-        user.setRole(req.getUserType());
+        user.setRole(UserType.STUDENT);
         user.setAvatarSeed(UUID.randomUUID().toString());
 
         User saved = userRepository.save(user);

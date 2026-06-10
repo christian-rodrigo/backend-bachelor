@@ -1,9 +1,6 @@
 package com.example.backend.dto;
 
-import com.example.backend.enums.LearningGoal;
-import com.example.backend.enums.LearningStyle;
-import com.example.backend.enums.StudyFrequency;
-import com.example.backend.enums.StudyMode;
+import com.example.backend.enums.*;
 import lombok.Data;
 
 @Data
@@ -27,5 +24,7 @@ public class UserResponse {
     private LearningGoal learningGoal;
     private StudyFrequency studyFrequency;
     private String avatarSeed;
+
+    private UserType role;
 
 }

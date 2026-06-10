@@ -1,18 +1,32 @@
 package com.example.backend.entity;
 
 import jakarta.persistence.*;
-import org.hibernate.annotations.AnyDiscriminatorImplicitValues;
+import lombok.Getter;
+import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
+
+@Getter
+@Setter
 @Entity
-@Table(name = "tutor_profiles")
 public class TutorProfile {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @OneToOne
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
+
+    @ManyToMany
+    @JoinTable(
+            name = "tutor_profile_courses",
+            joinColumns = @JoinColumn(name = "tutor_profile_id"),
+            inverseJoinColumns = @JoinColumn(name = "course_id")
+    )
+    private List<Course> courses = new ArrayList<>();
 
     private Integer hourlyRate;
 
@@ -20,7 +34,8 @@ public class TutorProfile {
 
     private String availability;
 
-    private Boolean online;
+    private boolean online;
 
+    private boolean active = true;
 
 }

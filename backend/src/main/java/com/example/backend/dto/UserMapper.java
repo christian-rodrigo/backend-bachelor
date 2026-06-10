@@ -31,6 +31,7 @@ public class UserMapper {
         res.setLearningGoal(user.getLearningGoal());
         res.setStudyFrequency(user.getStudyFrequency());
         res.setAvatarSeed(user.getAvatarSeed());
+        res.setRole(user.getRole());
 
         return res;
     }
