@@ -157,6 +157,13 @@ public class TutorProfileService {
         return toResponse(tutorProfileRepository.save(profile));
     }
 
+    public List<TutorProfileResponse> getAllActiveTutors(){
+        return tutorProfileRepository.findByActiveTrue()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     private TutorProfileResponse toResponse(TutorProfile profile){
         TutorProfileResponse response = new TutorProfileResponse();
 
@@ -178,4 +185,14 @@ public class TutorProfileService {
         return response;
     }
 
+    public TutorProfileResponse getTutorById(Long id) {
+        TutorProfile profile = tutorProfileRepository
+                .findByIdAndActiveTrue(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Tutor profile not found"
+                ));
+
+        return toResponse(profile);
+    }
 }

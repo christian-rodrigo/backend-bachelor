@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/tutors")
 public class TutorProfileController {
@@ -42,6 +44,16 @@ public class TutorProfileController {
     ){
         String email = authentication.getName();
         return tutorProfileService.updateTutorProfile(email, request);
+    }
+
+    @GetMapping
+    public List<TutorProfileResponse> getAllActiveTutors(){
+        return tutorProfileService.getAllActiveTutors();
+    }
+
+    @GetMapping("/{id}")
+    public TutorProfileResponse getTutorById(@PathVariable Long id){
+        return tutorProfileService.getTutorById(id);
     }
 
 }

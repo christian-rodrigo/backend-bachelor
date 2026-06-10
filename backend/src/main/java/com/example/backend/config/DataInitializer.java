@@ -1,5 +1,6 @@
 package com.example.backend.config;
 
+import com.example.backend.entity.Course;
 import com.example.backend.entity.University;
 import com.example.backend.entity.User;
 import com.example.backend.enums.LearningGoal;
@@ -8,6 +9,7 @@ import com.example.backend.enums.LanguageLevel;
 import com.example.backend.enums.StudyFrequency;
 import com.example.backend.enums.StudyMode;
 import com.example.backend.enums.UserType;
+import com.example.backend.repository.CourseRepository;
 import com.example.backend.repository.UniversityRepository;
 import com.example.backend.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
@@ -15,18 +17,40 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.List;
 import java.util.UUID;
 
 @Configuration
 public class DataInitializer {
 
     @Bean
-    CommandLineRunner loadUniversities(
+    CommandLineRunner loadData(
             PasswordEncoder passwordEncoder,
             UniversityRepository universityRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            CourseRepository courseRepository
     ) {
+
         return args -> {
+
+
+            List<String> courseNames = List.of(
+                    "Java",
+                    "Databases",
+                    "Web Engineering",
+                    "Mathematics",
+                    "Algorithms",
+                    "Software Engineering"
+            );
+
+            for(String courseName : courseNames){
+                if(!courseRepository.existsByNameIgnoreCase(courseName)){
+                    Course course = new Course();
+                    course.setName(courseName);
+                    courseRepository.save(course);
+                }
+            }
+
             if (universityRepository.count() == 0) {
                 University u1 = new University();
                 u1.setName("THM");
