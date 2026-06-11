@@ -2,7 +2,6 @@ package com.example.backend.controller;
 
 import com.example.backend.dto.CreateCourseRequest;
 import com.example.backend.entity.Course;
-import com.example.backend.repository.CourseRepository;
 import com.example.backend.service.CourseService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;

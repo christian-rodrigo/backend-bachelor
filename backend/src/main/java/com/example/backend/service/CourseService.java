@@ -3,10 +3,7 @@ package com.example.backend.service;
 import com.example.backend.dto.CreateCourseRequest;
 import com.example.backend.entity.Course;
 import com.example.backend.repository.CourseRepository;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
