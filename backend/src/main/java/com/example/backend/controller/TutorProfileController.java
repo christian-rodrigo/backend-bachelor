@@ -2,6 +2,7 @@ package com.example.backend.controller;
 
 import com.example.backend.dto.CreateTutorProfileRequest;
 import com.example.backend.dto.TutorProfileResponse;
+import com.example.backend.dto.TutorSearchFilter;
 import com.example.backend.dto.UpdateTutorProfileRequest;
 import com.example.backend.service.TutorProfileService;
 import jakarta.validation.Valid;
@@ -47,9 +48,21 @@ public class TutorProfileController {
     }
 
     @GetMapping
-    public List<TutorProfileResponse> getAllActiveTutors(){
-        return tutorProfileService.getAllActiveTutors();
+    public List<TutorProfileResponse> searchTutors(
+            @RequestParam(required = false) Long courseId,
+            @RequestParam(required = false) Boolean online,
+            @RequestParam(required = false) Integer maxHourlyRate,
+            @RequestParam(required = false) String keyword
+    ){
+        TutorSearchFilter filter = new TutorSearchFilter();
+        filter.setCourseId(courseId);
+        filter.setOnline(online);
+        filter.setMaxHourlyRate(maxHourlyRate);
+        filter.setKeyword(keyword);
+
+        return tutorProfileService.searchTutors(filter);
     }
+
 
     @GetMapping("/{id}")
     public TutorProfileResponse getTutorById(@PathVariable Long id){

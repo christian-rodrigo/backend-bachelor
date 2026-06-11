@@ -1,6 +1,7 @@
 package com.example.backend.config;
 
 import com.example.backend.entity.Course;
+import com.example.backend.entity.TutorProfile;
 import com.example.backend.entity.University;
 import com.example.backend.entity.User;
 import com.example.backend.enums.LearningGoal;
@@ -10,6 +11,7 @@ import com.example.backend.enums.StudyFrequency;
 import com.example.backend.enums.StudyMode;
 import com.example.backend.enums.UserType;
 import com.example.backend.repository.CourseRepository;
+import com.example.backend.repository.TutorProfileRepository;
 import com.example.backend.repository.UniversityRepository;
 import com.example.backend.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
@@ -28,11 +30,10 @@ public class DataInitializer {
             PasswordEncoder passwordEncoder,
             UniversityRepository universityRepository,
             UserRepository userRepository,
-            CourseRepository courseRepository
+            CourseRepository courseRepository,
+            TutorProfileRepository tutorProfileRepository
     ) {
-
         return args -> {
-
 
             List<String> courseNames = List.of(
                     "Java",
@@ -43,12 +44,8 @@ public class DataInitializer {
                     "Software Engineering"
             );
 
-            for(String courseName : courseNames){
-                if(!courseRepository.existsByNameIgnoreCase(courseName)){
-                    Course course = new Course();
-                    course.setName(courseName);
-                    courseRepository.save(course);
-                }
+            for (String courseName : courseNames) {
+                createCourseIfMissing(courseRepository, courseName);
             }
 
             if (universityRepository.count() == 0) {
@@ -74,7 +71,8 @@ public class DataInitializer {
                         "student1@example.com", "Student 1", "Dortmund", "Computer Science", 3, u3,
                         "German", "Evening", StudyMode.BOTH, LearningStyle.QUIET,
                         LearningGoal.EXAM_PREPARATION, StudyFrequency.TWICE_A_WEEK,
-                        LanguageLevel.B2
+                        LanguageLevel.B2,
+                        UserType.STUDENT
                 );
 
                 createUser(
@@ -82,7 +80,8 @@ public class DataInitializer {
                         "student2@example.com", "Student 2", "Dortmund", "Computer Science", 3, u3,
                         "German", "Evening", StudyMode.BOTH, LearningStyle.QUIET,
                         LearningGoal.EXAM_PREPARATION, StudyFrequency.TWICE_A_WEEK,
-                        LanguageLevel.B2
+                        LanguageLevel.B2,
+                        UserType.STUDENT
                 );
 
                 createUser(
@@ -90,7 +89,8 @@ public class DataInitializer {
                         "student3@example.com", "Student 3", "Dortmund", "Computer Science", 4, u3,
                         "German", "Evening", StudyMode.BOTH, LearningStyle.GROUP,
                         LearningGoal.REGULAR_STUDY, StudyFrequency.TWICE_A_WEEK,
-                        LanguageLevel.B2
+                        LanguageLevel.B2,
+                        UserType.STUDENT
                 );
 
                 createUser(
@@ -98,7 +98,8 @@ public class DataInitializer {
                         "student4@example.com", "Student 4", "Dortmund", "Data Science", 3, u3,
                         "German", "Evening", StudyMode.ONLINE, LearningStyle.QUIET,
                         LearningGoal.EXAM_PREPARATION, StudyFrequency.BEFORE_EXAMS,
-                        LanguageLevel.B2
+                        LanguageLevel.B2,
+                        UserType.STUDENT
                 );
 
                 createUser(
@@ -106,7 +107,8 @@ public class DataInitializer {
                         "student5@example.com", "Student 5", "Berlin", "Computer Science", 3, u3,
                         "English", "Morning", StudyMode.ONLINE, LearningStyle.GROUP,
                         LearningGoal.HOMEWORK, StudyFrequency.DAILY,
-                        LanguageLevel.C1
+                        LanguageLevel.C1,
+                        UserType.STUDENT
                 );
 
                 createUser(
@@ -114,7 +116,8 @@ public class DataInitializer {
                         "student6@example.com", "Student 6", "Darmstadt", "Mechanical Engineering", 5, u4,
                         "German", "Afternoon", StudyMode.OFFLINE, LearningStyle.QUIET,
                         LearningGoal.REGULAR_STUDY, StudyFrequency.WEEKENDS,
-                        LanguageLevel.B2
+                        LanguageLevel.B2,
+                        UserType.STUDENT
                 );
 
                 createUser(
@@ -122,7 +125,8 @@ public class DataInitializer {
                         "student7@example.com", "Student 7", "Darmstadt", "Electrical Engineering", 5, u4,
                         "German", "Afternoon", StudyMode.OFFLINE, LearningStyle.GROUP,
                         LearningGoal.HOMEWORK, StudyFrequency.WEEKENDS,
-                        LanguageLevel.B1
+                        LanguageLevel.B1,
+                        UserType.STUDENT
                 );
 
                 createUser(
@@ -130,7 +134,8 @@ public class DataInitializer {
                         "student8@example.com", "Student 8", "Gießen", "Psychology", 2, u2,
                         "German", "Morning", StudyMode.BOTH, LearningStyle.QUIET,
                         LearningGoal.REGULAR_STUDY, StudyFrequency.DAILY,
-                        LanguageLevel.C1
+                        LanguageLevel.C1,
+                        UserType.STUDENT
                 );
 
                 createUser(
@@ -138,7 +143,8 @@ public class DataInitializer {
                         "student9@example.com", "Student 9", "Gießen", "Mathematics", 2, u2,
                         "German", "Morning", StudyMode.BOTH, LearningStyle.EXAM_FOCUSED,
                         LearningGoal.EXAM_PREPARATION, StudyFrequency.DAILY,
-                        LanguageLevel.C1
+                        LanguageLevel.C1,
+                        UserType.STUDENT
                 );
 
                 createUser(
@@ -146,7 +152,8 @@ public class DataInitializer {
                         "student10@example.com", "Student 10", "Dortmund", "Business Administration", 1, u3,
                         "German", "Evening", StudyMode.OFFLINE, LearningStyle.GROUP,
                         LearningGoal.HOMEWORK, StudyFrequency.TWICE_A_WEEK,
-                        LanguageLevel.B2
+                        LanguageLevel.B2,
+                        UserType.STUDENT
                 );
 
                 createUser(
@@ -154,7 +161,8 @@ public class DataInitializer {
                         "student11@example.com", "Student 11", "Hamburg", "Computer Science", 6, u1,
                         "English", "Night", StudyMode.ONLINE, LearningStyle.EXAM_FOCUSED,
                         LearningGoal.EXAM_PREPARATION, StudyFrequency.BEFORE_EXAMS,
-                        LanguageLevel.C1
+                        LanguageLevel.C1,
+                        UserType.STUDENT
                 );
 
                 createUser(
@@ -162,13 +170,81 @@ public class DataInitializer {
                         "student12@example.com", "Student 12", "Munich", "Data Science", 4, u1,
                         "English", "Evening", StudyMode.BOTH, LearningStyle.QUIET,
                         LearningGoal.REGULAR_STUDY, StudyFrequency.TWICE_A_WEEK,
-                        LanguageLevel.B2
+                        LanguageLevel.B2,
+                        UserType.STUDENT
+                );
+
+                User tutor1 = createUser(
+                        userRepository, passwordEncoder,
+                        "tutor1@example.com", "Tutor 1", "Dortmund", "Computer Science", 5, u3,
+                        "German", "Evening", StudyMode.BOTH, LearningStyle.EXAM_FOCUSED,
+                        LearningGoal.EXAM_PREPARATION, StudyFrequency.TWICE_A_WEEK,
+                        LanguageLevel.C1,
+                        UserType.TUTOR
+                );
+
+                User tutor2 = createUser(
+                        userRepository, passwordEncoder,
+                        "tutor2@example.com", "Tutor 2", "Gießen", "Mathematics", 6, u2,
+                        "German", "Morning", StudyMode.ONLINE, LearningStyle.QUIET,
+                        LearningGoal.REGULAR_STUDY, StudyFrequency.DAILY,
+                        LanguageLevel.C1,
+                        UserType.TUTOR
+                );
+
+                Course java = courseRepository.findByNameIgnoreCase("Java")
+                        .orElseThrow(() -> new IllegalStateException("Course Java not found"));
+
+                Course algorithms = courseRepository.findByNameIgnoreCase("Algorithms")
+                        .orElseThrow(() -> new IllegalStateException("Course Algorithms not found"));
+
+                Course databases = courseRepository.findByNameIgnoreCase("Databases")
+                        .orElseThrow(() -> new IllegalStateException("Course Databases not found"));
+
+                Course mathematics = courseRepository.findByNameIgnoreCase("Mathematics")
+                        .orElseThrow(() -> new IllegalStateException("Course Mathematics not found"));
+
+                Course softwareEngineering = courseRepository.findByNameIgnoreCase("Software Engineering")
+                        .orElseThrow(() -> new IllegalStateException("Course Software Engineering not found"));
+
+                createTutorProfile(
+                        tutorProfileRepository,
+                        userRepository,
+                        tutor1,
+                        List.of(java, algorithms, databases),
+                        15,
+                        "I can help with Java, algorithms and databases.",
+                        "Monday and Wednesday evening",
+                        true
+                );
+
+                createTutorProfile(
+                        tutorProfileRepository,
+                        userRepository,
+                        tutor2,
+                        List.of(mathematics, softwareEngineering),
+                        20,
+                        "I offer support in mathematics, software engineering and exam preparation.",
+                        "Weekends and mornings",
+                        true
                 );
             }
         };
     }
 
-    private void createUser(
+    private Course createCourseIfMissing(
+            CourseRepository courseRepository,
+            String name
+    ) {
+        return courseRepository.findByNameIgnoreCase(name)
+                .orElseGet(() -> {
+                    Course course = new Course();
+                    course.setName(name);
+                    return courseRepository.save(course);
+                });
+    }
+
+    private User createUser(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             String email,
@@ -183,7 +259,8 @@ public class DataInitializer {
             LearningStyle learningStyle,
             LearningGoal learningGoal,
             StudyFrequency studyFrequency,
-            LanguageLevel languageLevel
+            LanguageLevel languageLevel,
+            UserType role
     ) {
         User user = new User();
         user.setEmail(email);
@@ -201,10 +278,38 @@ public class DataInitializer {
         user.setLearningGoal(learningGoal);
         user.setStudyFrequency(studyFrequency);
         user.setLanguageLevel(languageLevel);
-        user.setRole(UserType.STUDENT);
+        user.setRole(role);
         user.setAvatarSeed(UUID.randomUUID().toString());
 
+        return userRepository.save(user);
+    }
+
+    private void createTutorProfile(
+            TutorProfileRepository tutorProfileRepository,
+            UserRepository userRepository,
+            User user,
+            List<Course> courses,
+            Integer hourlyRate,
+            String description,
+            String availability,
+            boolean online
+    ) {
+        if (tutorProfileRepository.existsByUser(user)) {
+            return;
+        }
+
+        TutorProfile profile = new TutorProfile();
+        profile.setUser(user);
+        profile.setCourses(courses);
+        profile.setHourlyRate(hourlyRate);
+        profile.setDescription(description);
+        profile.setAvailability(availability);
+        profile.setOnline(online);
+        profile.setActive(true);
+
+        tutorProfileRepository.save(profile);
+
+        user.setRole(UserType.TUTOR);
         userRepository.save(user);
     }
 }
-

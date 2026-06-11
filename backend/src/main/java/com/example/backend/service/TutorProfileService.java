@@ -2,6 +2,7 @@ package com.example.backend.service;
 
 import com.example.backend.dto.CreateTutorProfileRequest;
 import com.example.backend.dto.TutorProfileResponse;
+import com.example.backend.dto.TutorSearchFilter;
 import com.example.backend.dto.UpdateTutorProfileRequest;
 import com.example.backend.entity.Course;
 import com.example.backend.entity.TutorProfile;
@@ -15,6 +16,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 @Service
@@ -54,9 +58,7 @@ public class TutorProfileService {
             );
         }
 
-        List<Course> courses = courseRepository.findAllById(
-                request.getCourseIds()
-        );
+        List<Course> courses = loadCourses(request.getCourseIds());
 
         TutorProfile profile = new TutorProfile();
         profile.setUser(user);
@@ -74,6 +76,34 @@ public class TutorProfileService {
 
         return toResponse(savedProfile);
 
+    }
+
+    public List<TutorProfileResponse> searchTutors(TutorSearchFilter filter) {
+        if (filter == null) {
+            return getAllActiveTutors();
+        }
+
+        return tutorProfileRepository.searchTutors(
+                        filter.getCourseId(),
+                        filter.getOnline(),
+                        filter.getMaxHourlyRate(),
+                        normalizeKeyword(filter.getKeyword())
+                )
+                .stream()
+                .map(this::toResponse)
+                .sorted(Comparator.comparing(
+                        TutorProfileResponse::getTutorName,
+                        String.CASE_INSENSITIVE_ORDER
+                ))
+                .toList();
+    }
+
+    private String normalizeKeyword(String keyword) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return null;
+        }
+
+        return keyword.trim();
     }
 
     public TutorProfileResponse getTutorProfile(String email){
@@ -129,29 +159,8 @@ public class TutorProfileService {
             profile.setActive(request.getActive());
         }
 
-        if (request.getCourseIds() != null) {
-            List<Long> courseIds = request.getCourseIds()
-                    .stream()
-                    .distinct()
-                    .toList();
-
-            if (courseIds.isEmpty()) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Select at least one course"
-                );
-            }
-
-            List<Course> courses = courseRepository.findAllById(courseIds);
-
-            if (courses.size() != courseIds.size()) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "One or more courses do not exist"
-                );
-            }
-
-            profile.setCourses(courses);
+        if(request.getCourseIds() != null){
+            profile.setCourses(loadCourses(request.getCourseIds()));
         }
 
         return toResponse(tutorProfileRepository.save(profile));
@@ -194,5 +203,27 @@ public class TutorProfileService {
                 ));
 
         return toResponse(profile);
+    }
+
+    private List<Course> loadCourses(List<Long> courseIds){
+        if(courseIds == null || courseIds.isEmpty()){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Select at least one course"
+            );
+        }
+
+        List<Long> uniqueCourseIds = new ArrayList<>(new LinkedHashSet<>(courseIds));
+
+        List<Course> courses = courseRepository.findAllById(uniqueCourseIds);
+
+        if(courses.size() != uniqueCourseIds.size()){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "One or more courses do not exist"
+            );
+        }
+
+        return courses;
     }
 }
